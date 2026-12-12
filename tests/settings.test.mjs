@@ -118,7 +118,7 @@ test("every platform intercepts storage and configuration while leaving online p
 				.filter(
 					line =>
 						line.includes("dualsubs\\.github\\.io") &&
-						(line.includes("data-type=file") || line.includes("response.body.mock_file") || line.includes("url echo-response") || line.includes("url script-echo-response") || line.includes("pattern=") || line.includes("http-request") || line.trim().startsWith("- ^") || line.trim().startsWith("- match:")),
+						(line.includes("data-type=file") || line.includes("response.body.mock_file") || line.includes("url echo-response") || line.includes("url script-analyze-echo-response") || line.includes("pattern=") || line.includes("http-request") || line.trim().startsWith("- ^") || line.trim().startsWith("- match:")),
 				)
 				.map(line => {
 					const source = line.startsWith("response if") ? line.match(/~= \/(.+)\/[a-z]* then/)[1] : line.includes("pattern=") ? line.match(/pattern=([^,]+)/)[1] : line.match(/(\^https[^ ]+)/)[1];

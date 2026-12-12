@@ -1,3 +1,3 @@
-### 🐞 Bug Fixes
-  * 修复 HBO Max 边缘 CDN `*.e.hbo` 未纳入 MITM 与平台识别规则，导致该域名下的字幕增强无法生效的问题。
-  * 修正 `detectPlatform` 中 Prime Video、HBO Max、Paramount+ 与 CBS 的多分支判定，提升不同 CDN 域名下的识别稳定性。
+### 🛠️ Bug Fixes
+  * 修复 Quantumult X 偏好面板存储 API 未等待 POST 请求体，导致官网偏好面板无法正常读取或保存设置的问题。
+  * 偏好面板 API 脚本改为跟随最新发布版，避免固定在旧版本。

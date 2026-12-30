@@ -1,0 +1,28 @@
+name: Setup Node and Dependencies
+description: Install Node.js and project dependencies
+
+inputs:
+  package-token:
+    description: Token used for the configured npm registries
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: "24"
+        cache: npm
+    - name: Install Dependencies
+      run: npm ci
+      shell: bash
+      env:
+        NODE_AUTH_TOKEN: ${{ inputs.package-token }}
+        PUPPETEER_SKIP_DOWNLOAD: "true"
+    # 现有订阅模板和脚本横幅直接读取 package.json 的版本。
+    # Subscription templates and bundle banners read the package version directly.
+    - name: Set build version
+      if: env.BUILD_VERSION != ''
+      run: npm pkg set version="$BUILD_VERSION"
+      shell: bash

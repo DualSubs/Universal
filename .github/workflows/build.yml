@@ -1,39 +1,119 @@
 name: Build
 on:
   workflow_call:
+    inputs:
+      dev:
+        type: boolean
+        default: false
   workflow_dispatch:
 
 permissions:
   actions: read
   contents: read
 
+env:
+  SETTINGS_CHANNEL: ${{ inputs.dev && 'dev' || 'formal' }}
+  CHANNEL: ${{ inputs.dev && 'dev' || 'release' }}
+
 jobs:
-  build:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Resolve build version
+        id: version
+        run: |
+          if [[ "$CHANNEL" == dev ]]; then version="dev.${GITHUB_SHA:0:7}"
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then version="${GITHUB_REF_NAME#v}"
+          else version="0.0.0-draft.${GITHUB_SHA:0:7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  scripts:
+    needs: version
+    env:
+      BUILD_VERSION: ${{ needs.version.outputs.version }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           token: ${{ secrets.SUBMODULE_TOKEN }}
-      - name: Update Package Version from Tag
-        if: github.ref_type == 'tag'
-        uses: BellCubeDev/update-package-version-by-release-tag@v2
-        with:
-          version: ${{ github.ref_name }}
-          keep-v: "false" # If set to "true", will not remove any 'v' prefix from the version number.
-          ignore-semver-check: "false" # If set to "true", will not check if the version number is a valid semver version.
-      - name: Run Build Pipeline
-        uses: ./.github/actions/node-build
+      - uses: ./.github/actions/setup-node
         with:
           package-token: ${{ secrets.PACKAGE_TOKEN }}
-          node-version: "24"
-          build-command: npm run build
-          extra-command: npm run check:args && SETTINGS_CHANNEL=formal npm test && test -s dist/DualSubs.Universal.yaml
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v7
+      - name: Build scripts and panel
+        run: |
+          node scripts/prepare-preference-panes.mjs ${{ inputs.dev && '--dev' || '' }}
+          npm run ${{ inputs.dev && 'build:dev' || 'build:scripts' }}
+      - run: npm run check:args
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scripts
+          path: dist/*.bundle.js
+          if-no-files-found: error
+
+  modules:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      BUILD_VERSION: ${{ needs.version.outputs.version }}
+      PUPPETEER_CACHE_DIR: ${{ github.workspace }}/.cache/puppeteer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          token: ${{ secrets.SUBMODULE_TOKEN }}
+      - uses: ./.github/actions/setup-node
+        with:
+          package-token: ${{ secrets.PACKAGE_TOKEN }}
+      # 允许 Puppeteer 在 Ubuntu runner 中启动 Chrome 沙箱。
+      # Allow Puppeteer to launch the Chrome sandbox on Ubuntu runners.
+      # https://github.com/puppeteer/puppeteer/issues/13595#issuecomment-2640309385
+      # https://github.com/puppeteer/puppeteer/blob/cdfbde6247fbe286c31a91ac62ffed6f2f801ee4/.github/workflows/ci.yml#L140
+      - name: Prepare Chrome for Egern
+        run: |
+          echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          node node_modules/puppeteer/install.mjs
+      - name: Generate modules and BoxJs settings
+        run: npm run ${{ inputs.dev && 'build:dev-args' || 'build:args' }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: modules
+          path: dist
+          if-no-files-found: error
+
+  package:
+    needs: [version, scripts, modules]
+    env:
+      BUILD_VERSION: ${{ needs.version.outputs.version }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          token: ${{ secrets.SUBMODULE_TOKEN }}
+      - uses: ./.github/actions/setup-node
+        with:
+          package-token: ${{ secrets.PACKAGE_TOKEN }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: scripts
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: modules
+          path: dist
+      # 发布测试需要同时读取脚本、面板和订阅。
+      # The deployment test reads scripts, panels and subscriptions together.
+      - run: npm test
+      - name: Verify complete artifact
+        run: node scripts/verify-artifacts.mjs "$CHANNEL"
+      - uses: actions/upload-artifact@v7
         with:
           name: artifact
+          if-no-files-found: error
           path: |
             CHANGELOG.md
             rulesets

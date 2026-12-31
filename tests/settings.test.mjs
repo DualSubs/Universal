@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, symlink } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -15,10 +15,12 @@ test("every BoxJS panel is delivered intact on both proxy transports and keeps H
 		const counts = suffix ? [4, 4, 8, 3, 11, 3] : [4, 4, 7, 2, 9];
 		assert.equal(apps.length, counts.length);
 		for (const [index, expected] of apps.entries()) {
-			const id = expected.id.replace(/\.beta$/, "");
+			const id = expected.id;
 			const panel = id.slice("DualSubs.".length).replaceAll(".", "_");
-			const app = JSON.parse(await readFile(`dist/${id}${suffix}.PreferencePanes.json`, "utf8"));
+			const app = JSON.parse(await readFile(`dist/${id}.PreferencePanes.json`, "utf8"));
 			assert.equal(app.id, id);
+			assert.equal(app.name, expected.name);
+			assert.doesNotMatch(app.name, /β/);
 			assert.deepEqual(app.keys, expected.keys);
 			assert.equal(app.settings.length, counts[index]);
 			assert.equal(new Set(app.settings.map(setting => setting.id)).size, counts[index]);
@@ -143,11 +145,11 @@ test("every platform intercepts storage and configuration while leaving online p
 			}
 			const { apps } = JSON.parse(await readFile(`template/boxjs.panels${channel}.json`, "utf8"));
 			for (const app of apps) {
-				const id = app.id.replace(/\.beta$/, "");
+				const id = app.id;
 				const panel = id.slice("DualSubs.".length).replaceAll(".", "_");
 				const matches = patterns.filter(({ regex }) => regex.test(`https://dualsubs.github.io/api/${panel}?v=1`));
 				assert.equal(matches.length, 1, `${platform}${channel}: ${panel}`);
-				const artifact = ["stash", "shadowrocket"].includes(platform) ? `config${panel === "Universal" ? "" : `.${panel}`}${channel}.bundle.js` : `${id}${channel}.PreferencePanes.json`;
+				const artifact = ["stash", "shadowrocket"].includes(platform) ? `config${panel === "Universal" ? "" : `.${panel}`}${channel}.bundle.js` : `${id}.PreferencePanes.json`;
 				if (platform !== "stash") assert.ok(matches[0].line.includes(artifact));
 				else assert.ok(template.includes(artifact));
 			}
@@ -168,19 +170,22 @@ test("development deployment updates scripts, panels and subscriptions in one pa
 	const directory = await mkdtemp(path.join(tmpdir(), "dualsubs-settings-deploy-"));
 	try {
 		await symlink(path.resolve("dist"), path.join(directory, "dist"));
+		await writeFile(path.join(directory, "current.json"), JSON.stringify(["DualSubs.Universal.dev.plugin", "DualSubs.Universal.dev.PreferencePanes.json"]));
 		execFileSync(process.execPath, ["--input-type=module"], { cwd: directory, input: script });
 		const { files } = JSON.parse(await readFile(path.join(directory, "gist-update.json"), "utf8"));
 		const { apps } = JSON.parse(await readFile("template/boxjs.panels.dev.json", "utf8"));
 		const expected = [];
 		for (const app of apps) {
-			const id = app.id.replace(/\.beta$/, "");
+			const id = app.id;
 			const panel = id.slice("DualSubs.".length).replaceAll(".", "_");
-			for (const name of [`${id}.dev.PreferencePanes.json`, `config${panel === "Universal" ? "" : `.${panel}`}.dev.bundle.js`]) {
+			for (const name of [`${id}.PreferencePanes.json`, `config${panel === "Universal" ? "" : `.${panel}`}.dev.bundle.js`]) {
 				expected.push(name);
 				assert.equal(files[name]?.content, await readFile(`dist/${name}`, "utf8"), name);
 			}
 		}
-		for (const name of Object.keys(files)) assert.equal(files[name].content, await readFile(`dist/${name}`, "utf8"));
+		assert.equal(files["DualSubs.Universal.dev.plugin"], null);
+		assert.equal(files["DualSubs.Universal.dev.PreferencePanes.json"], null);
+		for (const name of Object.keys(files).filter(name => files[name])) assert.equal(files[name].content, await readFile(`dist/${name}`, "utf8"));
 		for (const name of expected) assert.ok(files[name]);
 		for (const name of ["Composite.Subtitles.response", "External.Lyrics.response", "Manifest.response", "Translate.response"]) assert.ok(files[`${name}.dev.bundle.js`]);
 		assert.ok(files["DualSubs.Universal.dev.yaml"]);

@@ -1,14 +1,14 @@
 {
-	"id": "DualSubs.beta.sub",
-	"name": "🍿️ DualSubs β",
+	"id": "DualSubs.sub",
+	"name": "🍿️ DualSubs",
 	"author": "@DualSubs",
 	"description": "双语及增强字幕生成工具",
 	"icon": "https://avatars.githubusercontent.com/u/100578089?&v=4",
 	"repo": "https://github.com/DualSubs",
 	"apps": [
 		{
-			"id": "DualSubs.Universal.beta",
-			"name": "🍿️ DualSubs: 🔣 Universal β",
+			"id": "DualSubs.Universal",
+			"name": "🍿️ DualSubs: 🔣 Universal",
 			"descs_html": [
 				"请参照<a href=\"https://DualSubs.github.io/guide/universal.htm\">🍿 DualSubs: 🔣 Universal</a>的使用说明进行配置",
 				"填写完成后别忘点击此页面底端右下角的\"保存\"。"
@@ -25,8 +25,8 @@
 			]
 		},
 		{
-			"id": "DualSubs.Composite.beta",
-			"name": "🍿️ DualSubs: 合成器（官方&外挂字幕）β",
+			"id": "DualSubs.Composite",
+			"name": "🍿️ DualSubs: 合成器（官方&外挂字幕）",
 			"descs_html": [
 				"请参照<a href=\"https://DualSubs.github.io\">DualSubs</a>的使用说明进行配置",
 				"填写完成后别忘点击此页面底端右下角的\"保存\"。"
@@ -44,8 +44,8 @@
 			]
 		},
 		{
-			"id": "DualSubs.Translate.beta",
-			"name": "🍿️ DualSubs: 翻译器（翻译字幕&歌词） β",
+			"id": "DualSubs.Translate",
+			"name": "🍿️ DualSubs: 翻译器（翻译字幕&歌词）",
 			"descs_html": [
 				"请参照<a href=\"https://DualSubs.github.io\">DualSubs</a>的使用说明进行配置",
 				"填写完成后别忘点击此页面底端右下角的\"保存\"。"
@@ -61,8 +61,8 @@
 			]
 		},
 		{
-			"id": "DualSubs.External.beta",
-			"name": "🍿️ DualSubs: 外部源（外部歌词） β",
+			"id": "DualSubs.External",
+			"name": "🍿️ DualSubs: 外部源（外部歌词）",
 			"descs_html": [
 				"请参照<a href=\"https://DualSubs.github.io\">DualSubs</a>的使用说明进行配置",
 				"填写完成后别忘点击此页面底端右下角的\"保存\"。"
@@ -78,8 +78,8 @@
 			]
 		},
 		{
-			"id": "DualSubs.API.Translate.beta",
-			"name": "🍿️ DualSubs: API（翻译器）β",
+			"id": "DualSubs.API.Translate",
+			"name": "🍿️ DualSubs: API（翻译器）",
 			"descs_html": [
 				"请参照<a href=\"https://DualSubs.github.io\">DualSubs</a>的使用说明进行配置",
 				"填写完成后别忘点击此页面底端右下角的\"保存\"。"
@@ -94,8 +94,8 @@
 			]
 		},
 		{
-			"id": "DualSubs.API.External.beta",
-			"name": "🍿️ DualSubs: API（外部源）β",
+			"id": "DualSubs.API.External",
+			"name": "🍿️ DualSubs: API（外部源）",
 			"descs_html": [
 				"请参照<a href=\"https://DualSubs.github.io\">DualSubs</a>的使用说明进行配置",
 				"填写完成后别忘点击此页面底端右下角的\"保存\"。"

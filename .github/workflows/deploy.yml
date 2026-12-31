@@ -29,11 +29,16 @@ jobs:
       - name: Publish scripts, configuration and subscriptions together
         env:
           GH_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST: 92cd6fbcde657fb43c67ed7f2430a994
         run: |
+          gh api "gists/$GIST" --jq '.files | keys' > current.json
           node --input-type=module <<'JS'
-          import { readdir, readFile, writeFile } from "node:fs/promises";
-          const names = await readdir("dist");
-          const files = Object.fromEntries(await Promise.all(names.map(async name => [name, { content: await readFile(`dist/${name}`, "utf8") }])));
-          await writeFile("gist-update.json", JSON.stringify({ description: "🍿️ DualSubs: 🔣 Universal β", files }));
+          import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+          const files = Object.fromEntries(readdirSync("dist").map(name => [name, { content: readFileSync(`dist/${name}`, "utf8") }]));
+          const current = JSON.parse(readFileSync("current.json", "utf8"));
+          for (const name of ["DualSubs.Universal.dev.plugin", "DualSubs.Universal.dev.PreferencePanes.json", "DualSubs.Universal.dev.boxjs.json", "DualSubs.Composite.dev.PreferencePanes.json", "DualSubs.Translate.dev.PreferencePanes.json", "DualSubs.External.dev.PreferencePanes.json", "DualSubs.API.Translate.dev.PreferencePanes.json", "DualSubs.API.External.dev.PreferencePanes.json"]) {
+            if (current.includes(name)) files[name] = null;
+          }
+          writeFileSync("gist-update.json", JSON.stringify({ description: "🍿️ DualSubs: 🔣 Universal β", files }));
           JS
-          gh api --method PATCH gists/92cd6fbcde657fb43c67ed7f2430a994 --input gist-update.json --silent
+          gh api --method PATCH "gists/$GIST" --input gist-update.json --silent

@@ -1,5 +1,7 @@
 # 🍿️ DualSubs: 🔣 Universal
 
+开发版 Loon 订阅已改用 [DualSubs.Universal.dev.lpx](https://gist.githubusercontent.com/VirgilClyne/92cd6fbcde657fb43c67ed7f2430a994/raw/DualSubs.Universal.dev.lpx)。原 `.dev.plugin` 用户请重新订阅。
+
 ## 本地设置
 
 设置入口为 `https://dualsubs.github.io/preferences/`，插件参数 `Storage` 默认使用 `PersistentStore`，优先读取面板或 BoxJS 保存的配置；已安装模块若保留了旧的 `Argument` 值，需手动切换。

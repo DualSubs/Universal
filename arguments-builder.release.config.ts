@@ -84,4 +84,36 @@ const args: ArgumentItem[] = [
 	),
 ];
 
-export default defineConfig({ output: { ...fields.output, preferencePanes }, args });
+export default defineConfig({
+	output: {
+		surge: {
+			path: "./dist/DualSubs.Universal.sgmodule",
+			transformEgern: {
+				path: "./dist/DualSubs.Universal.yaml"
+			}
+		},
+		loon: {
+			path: "./dist/DualSubs.Universal.lpx"
+		},
+		customItems: [
+			{
+				path: "./dist/DualSubs.Universal.stoverride",
+				template: "./template/stash.handlebars"
+			},
+			{
+				path: "./dist/DualSubs.Universal.snippet",
+				template: "./template/quantumultx.handlebars"
+			},
+			{
+				path: "./dist/DualSubs.Universal.srmodule",
+				template: "./template/shadowrocket.handlebars"
+			}
+		],
+		boxjs: {
+			path: "./dist/boxjs.settings.json",
+			scope: "@DualSubs.Universal.Settings"
+		},
+		preferencePanes,
+	},
+	args,
+});

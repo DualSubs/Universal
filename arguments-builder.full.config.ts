@@ -1,34 +1,4 @@
-import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
-
-export const output = {
-	surge: {
-		path: "./dist/DualSubs.Universal.sgmodule",
-		transformEgern: {
-			path: "./dist/DualSubs.Universal.yaml"
-		}
-	},
-	loon: {
-		path: "./dist/DualSubs.Universal.plugin"
-	},
-	customItems: [
-		{
-			path: "./dist/DualSubs.Universal.stoverride",
-			template: "./template/stash.handlebars"
-		},
-		{
-			path: "./dist/DualSubs.Universal.snippet",
-			template: "./template/quantumultx.handlebars"
-		},
-		{
-			path: "./dist/DualSubs.Universal.srmodule",
-			template: "./template/shadowrocket.handlebars"
-		}
-	],
-	boxjs: {
-		path: "./template/boxjs.settings.json",
-		scope: "@DualSubs.Universal.Settings"
-	}
-};
+import type { ArgumentItem } from "@nsnanocat/arguments-builder";
 
 export const argTypes: ArgumentItem = {
 	key: "Types",
@@ -580,7 +550,7 @@ function languageType(base: ArgumentItem, dev: ArgumentItem): ArgumentItem {
 	return { ...base, options: [...options.values()] };
 }
 
-const typeFields = [
+export const typeFields = [
 	panelUniversalTypesDev,
 	languageType(argLanguages0, panelUniversalLanguages0Dev),
 	languageType(argLanguages1, panelUniversalLanguages1Dev),
@@ -593,8 +563,3 @@ const typeFields = [
 	panelAPITranslateDeepLVersion, panelAPITranslateDeepLAuth, panelAPITranslateDeepLXEndpointDev, panelAPITranslateDeepLXAuthDev,
 	panelAPIExternalNeteaseMusicPhoneNumberDev, panelAPIExternalNeteaseMusicPasswordDev, panelAPIExternalURLDev,
 ];
-
-export default defineConfig({ output: { boxjs: output.boxjs, dts: { isExported: true, path: "./src/types.d.ts" } }, args: [
-	...moduleArgs.map((field): ArgumentItem => typeFields.some(item => item.key === field.key) ? { ...field, exclude: ["dts"] } : field),
-	...typeFields.map((field): ArgumentItem => ({ ...field, exclude: ["surge", "loon", "boxjs", "preferences"] })),
-] });

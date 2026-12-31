@@ -4,34 +4,34 @@ import metadata from "./template/boxjs.panels.dev.json" with { type: "json" };
 
 const preferencePanes = [
 	{
-		path: "./dist/DualSubs.Universal.dev.PreferencePanes.json",
+		path: "./dist/DualSubs.Universal.PreferencePanes.json",
 		scope: "@DualSubs.Universal.Settings",
-		app: { ...metadata.apps.find(app => app.id === "DualSubs.Universal.beta"), id: "DualSubs.Universal", cachePath: "@DualSubs.Composite.Caches" },
+		app: { ...metadata.apps.find(app => app.id === "DualSubs.Universal"), id: "DualSubs.Universal", cachePath: "@DualSubs.Composite.Caches" },
 	},
 	{
-		path: "./dist/DualSubs.Composite.dev.PreferencePanes.json",
+		path: "./dist/DualSubs.Composite.PreferencePanes.json",
 		scope: "@DualSubs.Composite.Settings",
-		app: { ...metadata.apps.find(app => app.id === "DualSubs.Composite.beta"), id: "DualSubs.Composite" },
+		app: { ...metadata.apps.find(app => app.id === "DualSubs.Composite"), id: "DualSubs.Composite" },
 	},
 	{
-		path: "./dist/DualSubs.Translate.dev.PreferencePanes.json",
+		path: "./dist/DualSubs.Translate.PreferencePanes.json",
 		scope: "@DualSubs.Translate.Settings",
-		app: { ...metadata.apps.find(app => app.id === "DualSubs.Translate.beta"), id: "DualSubs.Translate" },
+		app: { ...metadata.apps.find(app => app.id === "DualSubs.Translate"), id: "DualSubs.Translate" },
 	},
 	{
-		path: "./dist/DualSubs.External.dev.PreferencePanes.json",
+		path: "./dist/DualSubs.External.PreferencePanes.json",
 		scope: "@DualSubs.External.Settings",
-		app: { ...metadata.apps.find(app => app.id === "DualSubs.External.beta"), id: "DualSubs.External" },
+		app: { ...metadata.apps.find(app => app.id === "DualSubs.External"), id: "DualSubs.External" },
 	},
 	{
-		path: "./dist/DualSubs.API.Translate.dev.PreferencePanes.json",
+		path: "./dist/DualSubs.API.Translate.PreferencePanes.json",
 		scope: "@DualSubs.API.Settings",
-		app: { ...metadata.apps.find(app => app.id === "DualSubs.API.Translate.beta"), id: "DualSubs.API.Translate", resetPaths: ["@DualSubs.API.Settings.GoogleCloud", "@DualSubs.API.Settings.Microsoft", "@DualSubs.API.Settings.DeepL", "@DualSubs.API.Settings.DeepLX"] },
+		app: { ...metadata.apps.find(app => app.id === "DualSubs.API.Translate"), id: "DualSubs.API.Translate", resetPaths: ["@DualSubs.API.Settings.GoogleCloud", "@DualSubs.API.Settings.Microsoft", "@DualSubs.API.Settings.DeepL", "@DualSubs.API.Settings.DeepLX"] },
 	},
 	{
-		path: "./dist/DualSubs.API.External.dev.PreferencePanes.json",
+		path: "./dist/DualSubs.API.External.PreferencePanes.json",
 		scope: "@DualSubs.API.Settings",
-		app: { ...metadata.apps.find(app => app.id === "DualSubs.API.External.beta"), id: "DualSubs.API.External", resetPaths: ["@DualSubs.API.Settings.NeteaseMusic", "@DualSubs.API.Settings.URL"] },
+		app: { ...metadata.apps.find(app => app.id === "DualSubs.API.External"), id: "DualSubs.API.External", resetPaths: ["@DualSubs.API.Settings.NeteaseMusic", "@DualSubs.API.Settings.URL"] },
 	},
 ];
 
@@ -50,7 +50,8 @@ function only(id: string, ...items: ArgumentItem[]): ArgumentItem[] {
 }
 
 const args: ArgumentItem[] = [
-	...fields.moduleArgs.map((field): ArgumentItem => ({ ...field, exclude: [...(field.exclude ?? []), "preferences"] })),
+	...fields.moduleArgs.map((field): ArgumentItem => ({ ...field, exclude: fields.typeFields.some(item => item.key === field.key) ? [...(field.exclude ?? []), "preferences", "dts"] : [...(field.exclude ?? []), "preferences"] })),
+	...fields.typeFields.map((field): ArgumentItem => ({ ...field, exclude: ["surge", "loon", "boxjs", "preferences"] })),
 	...only("DualSubs.Universal",
 		fields.panelUniversalTypesDev,
 		fields.panelUniversalLanguages0Dev,
@@ -100,6 +101,7 @@ const args: ArgumentItem[] = [
 
 export default defineConfig({
 	output: {
+		dts: { isExported: true, path: "./src/types.d.ts" },
 		preferencePanes,
 		surge: {
 			path: "./dist/DualSubs.Universal.dev.sgmodule",
@@ -109,7 +111,7 @@ export default defineConfig({
 			}
 		},
 		loon: {
-			path: "./dist/DualSubs.Universal.dev.plugin",
+			path: "./dist/DualSubs.Universal.dev.lpx",
 			template: "./template/loon.dev.handlebars"
 		},
 		customItems: [
@@ -126,10 +128,6 @@ export default defineConfig({
 				template: "./template/shadowrocket.dev.handlebars"
 			}
 		],
-		boxjs: {
-			path: "./dist/DualSubs.Universal.dev.boxjs.json",
-			scope: "@DualSubs.Universal.Settings"
-		}
 	},
 	args,
 });

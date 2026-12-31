@@ -45,7 +45,7 @@ jobs:
           package-token: ${{ secrets.PACKAGE_TOKEN }}
       - name: Build scripts and panel
         run: |
-          node scripts/prepare-preference-panes.mjs ${{ inputs.dev && '--dev' || '' }}
+          npx --no-install arguments-builder preferences -c arguments-builder.${{ inputs.dev && 'dev' || 'release' }}.config.ts
           npm run ${{ inputs.dev && 'build:dev' || 'build:scripts' }}
       - run: npm run check:args
       - uses: actions/upload-artifact@v7

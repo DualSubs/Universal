@@ -17,8 +17,8 @@ test("Chrome conversion failure stops the clean build and cannot reuse stale upl
 		await writeFile(path.join(directory, "dist", artifact), "stale artifact");
 		await assert.rejects(promisify(execFile)("npm", ["run", "build"], {
 			cwd: directory, env: { ...process.env, PUPPETEER_EXECUTABLE_PATH: path.join(directory, "missing-chrome") }, timeout: 25000,
-		}), error => error.code === 1 && /Failed to generate Surge module/.test(error.stdout + error.stderr));
-		const files = await readdir(path.join(directory, "dist"));
+		}), error => error.code === 1 && /Failed to generate Egern module/.test(error.stdout + error.stderr));
+		const files = await readdir(path.join(directory, "dist")).catch(error => error.code === "ENOENT" ? [] : Promise.reject(error));
 		assert.equal(files.includes(artifact), false);
 		assert.equal(files.some(file => file.endsWith(".bundle.js")), false);
 	} finally {

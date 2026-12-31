@@ -4,7 +4,6 @@ export const output = {
 	surge: {
 		path: "./dist/DualSubs.Universal.sgmodule",
 		transformEgern: {
-			enable: true,
 			path: "./dist/DualSubs.Universal.yaml"
 		}
 	},
@@ -25,11 +24,7 @@ export const output = {
 			template: "./template/shadowrocket.handlebars"
 		}
 	],
-	dts: {
-		isExported: true,
-		path: "./src/types.d.ts"
-	},
-	boxjsSettings: {
+	boxjs: {
 		path: "./template/boxjs.settings.json",
 		scope: "@DualSubs.Universal.Settings"
 	}
@@ -141,9 +136,7 @@ export const argStorage: ArgumentItem = {
 	name: "[储存] 配置类型",
 	defaultValue: "PersistentStore",
 	type: "string",
-	exclude: [
-		"boxjs"
-	],
+	exclude: ["boxjs", "preferences"],
 	options: [
 		{ key: "Argument", label: "插件配置优先" },
 		{ key: "PersistentStore", label: "持久化存储优先" },
@@ -576,4 +569,32 @@ export const panelAPIExternalURLDev: ArgumentItem = {
 
 export const moduleArgs: ArgumentItem[] = [argTypes, argLanguages0, argLanguages1, argPosition, argVendor, argShowOnly, argStorage, argLogLevel];
 
-export default defineConfig({ output, args: moduleArgs });
+/**
+ * 合并各渠道可保存的语言选项。Include the language values stored by both channels.
+ * @param base 模块定义 / Module field
+ * @param dev 开发版面板定义 / Development pane field
+ * @returns 完整语言类型 / Complete language type
+ */
+function languageType(base: ArgumentItem, dev: ArgumentItem): ArgumentItem {
+	const options = new Map([...base.options!, ...dev.options!].map(option => [option.key, option]));
+	return { ...base, options: [...options.values()] };
+}
+
+const typeFields = [
+	panelUniversalTypesDev,
+	languageType(argLanguages0, panelUniversalLanguages0Dev),
+	languageType(argLanguages1, panelUniversalLanguages1Dev),
+	panelTranslateVendorDev,
+	panelCompositeCacheSize, panelCompositeOffset, panelCompositeTolerance,
+	panelTranslateMethod, panelTranslateTimes, panelTranslateInterval, panelTranslateExponential,
+	panelExternalSubVendorDev, panelExternalLrcVendor,
+	panelAPITranslateGoogleCloudVersion, panelAPITranslateGoogleCloudMode, panelAPITranslateGoogleCloudAuth,
+	panelAPITranslateMicrosoftVersion, panelAPITranslateMicrosoftMode, panelAPITranslateMicrosoftRegion, panelAPITranslateMicrosoftAuth,
+	panelAPITranslateDeepLVersion, panelAPITranslateDeepLAuth, panelAPITranslateDeepLXEndpointDev, panelAPITranslateDeepLXAuthDev,
+	panelAPIExternalNeteaseMusicPhoneNumberDev, panelAPIExternalNeteaseMusicPasswordDev, panelAPIExternalURLDev,
+];
+
+export default defineConfig({ output: { boxjs: output.boxjs, dts: { isExported: true, path: "./src/types.d.ts" } }, args: [
+	...moduleArgs.map((field): ArgumentItem => typeFields.some(item => item.key === field.key) ? { ...field, exclude: ["dts"] } : field),
+	...typeFields.map((field): ArgumentItem => ({ ...field, exclude: ["surge", "loon", "boxjs", "preferences"] })),
+] });

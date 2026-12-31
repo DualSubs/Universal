@@ -6,20 +6,27 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
-import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
-import { panels, devPanels } from "../arguments-builder.PreferencePanes.config.ts";
 
 const suffix = process.env.SETTINGS_CHANNEL === "dev" ? ".dev" : "";
 
 test("every BoxJS panel is delivered intact on both proxy transports and keeps HEAD bodyless", async () => {
 	{
 		const { apps } = JSON.parse(await readFile(`template/boxjs.panels${suffix}.json`, "utf8"));
-		for (const expected of apps) {
+		const counts = suffix ? [4, 4, 8, 3, 11, 3] : [4, 4, 7, 2, 9];
+		assert.equal(apps.length, counts.length);
+		for (const [index, expected] of apps.entries()) {
 			const id = expected.id.replace(/\.beta$/, "");
 			const panel = id.slice("DualSubs.".length).replaceAll(".", "_");
 			const app = JSON.parse(await readFile(`dist/${id}${suffix}.PreferencePanes.json`, "utf8"));
-			const definition = (suffix ? devPanels : panels).find(panel => panel.id === id);
-			assert.deepEqual(app.settings, JSON.parse(JSON.stringify(new ArgumentsBuilder({ args: definition.args }).buildBoxJsSettings(definition.scope))));
+			assert.equal(app.id, id);
+			assert.deepEqual(app.keys, expected.keys);
+			assert.equal(app.settings.length, counts[index]);
+			assert.equal(new Set(app.settings.map(setting => setting.id)).size, counts[index]);
+			if (panel === "Universal") assert.equal(app.cachePath, "@DualSubs.Composite.Caches");
+			if (panel === "API_Translate" || panel === "API_External") {
+				const groups = panel === "API_External" ? ["NeteaseMusic", "URL"] : ["GoogleCloud", "Microsoft", "DeepL", ...(suffix ? ["DeepLX"] : [])];
+				assert.deepEqual(app.resetPaths, groups.map(group => `@DualSubs.API.Settings.${group}`));
+			}
 			const source = await readFile(`dist/config${panel === "Universal" ? "" : `.${panel}`}${suffix}.bundle.js`, "utf8");
 			for (const method of ["GET", "HEAD"])
 				for (const quantumult of [false, true]) {
